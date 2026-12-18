@@ -8,6 +8,7 @@ RuleTester.describe = describe;
 RuleTester.it = it;
 new RuleTester().run("no-platform-math", plugin.rules["no-platform-math"], {
   valid: [
+    "Math.cbrt(x) + Math.tanh(x) + Math.log2(x) + Math.hypot(x,y)",
     "x ** 2 + x ** 0.5",
     "x ** (2)",
     "/Math.sin(x)/",
@@ -15,6 +16,11 @@ new RuleTester().run("no-platform-math", plugin.rules["no-platform-math"], {
     { code: "Math.cos(x)", options: [{ allow: ["cos"] }] },
   ],
   invalid: [
+    {
+      code: "Math.cbrt(x) + Math.tanh(x) + Math.log2(x) + Math.hypot(x,y) + Math.sin(x) + x ** y",
+      options: [{ strict: true }],
+      errors: 6,
+    },
     { code: "`a ${Math.sin(x)}`", errors: [{ message: /special-sin/ }] },
     { code: "Math[\"log\"](x)", errors: [{ message: /special-ln/ }] },
     { code: "Math?.atan2(y,x)", errors: [{ message: /@stdlib\/math-base-special-atan2/ }] },

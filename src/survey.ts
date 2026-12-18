@@ -2,7 +2,7 @@
 // Order binary64 words by magnitude on each side of zero.
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
-import { names, pkg } from "./lint.ts";
+import { names, pkg } from "./functions.ts";
 import { randomUnit, word } from "./sweep.ts";
 
 function rank(x: number) {
@@ -46,10 +46,11 @@ function measure(name: string) {
   return { name, digest: hash.digest("hex"), maxUlp: max.toString() };
 }
 
-export function survey() {
+export function survey(format: "json" | "markdown" | "both" = "both") {
   const runtime = [process.platform, process.arch, process.version, process.versions.v8].join(" ");
   const results = names.map(measure);
-  console.log(JSON.stringify({ runtime, count, results }));
+  if (format !== "markdown") console.log(JSON.stringify({ runtime, count, results }));
+  if (format === "json") return;
   const cells = results.map(r => r.name + " " + r.digest.slice(0, 12) + "/" + r.maxUlp);
   console.log("| " + runtime + " | " + cells.join(", ") + " |");
 }

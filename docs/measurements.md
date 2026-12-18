@@ -28,6 +28,41 @@ ULP distance counts representable steps using signed magnitude ranks with both z
 A maximum measures disagreement with the reference on this sweep. Neither result establishes
 correct rounding. JSON includes full SHA-256 hashes. Markdown uses SHA-256 prefixes.
 
+### numcheck survey results
+
+The two runs used the sweep above. The runtime strings are
+`darwin arm64 v22.23.4 12.4.254.21-node.57` and
+`linux x64 v22.23.3 12.4.254.21-node.57`.
+The table shows the first 12 hexadecimal characters of each native SHA-256 digest.
+Full digests differed for 18 of 22 functions. A match applies only to the sampled inputs.
+
+| Function | darwin arm64 | linux x64 | Digest comparison |
+| --- | --- | --- | --- |
+| sin | `b5dfee40a04c` | `b0405cbce3f1` | differs |
+| cos | `6cda2434efbb` | `37b21a2af94e` | differs |
+| tan | `ea589d32f476` | `14cb65889d6b` | differs |
+| atan | `ca9c5fa45b96` | `045b3a32641e` | differs |
+| asin | `eb701ddb5c07` | `05829ff9764a` | differs |
+| acos | `36317aba9439` | `f13b93f9e702` | differs |
+| exp | `4b22f1e29f07` | `d0cc149f8ca7` | differs |
+| log | `4f776a3535f4` | `6e92929ffaf0` | differs |
+| pow | `288ba6f3057f` | `c55cd9a209b9` | differs |
+| atan2 | `ed890d4d086e` | `5b91637efcc8` | differs |
+| sinh | `ac1ccb8a2d56` | `f79428961a94` | differs |
+| expm1 | `a7f09bf88e34` | `f7f5bd227621` | differs |
+| log1p | `8f95af012616` | `6d3c49f6fdd5` | differs |
+| cbrt | `ceaf84f14a33` | `ceaf84f14a33` | identical |
+| cosh | `e5c40313ac60` | `ab42a56c2c0c` | differs |
+| tanh | `f52aa3996ea1` | `f52aa3996ea1` | identical |
+| asinh | `f842f8c87a90` | `53ddaf7ba37c` | differs |
+| acosh | `48231b5d7e9c` | `d9ca31d0ac62` | differs |
+| atanh | `b0993f03f9ce` | `a99296910e2d` | differs |
+| log2 | `bcda1f0079e0` | `bcda1f0079e0` | identical |
+| log10 | `b6d4082aa423` | `521e1fc52bc2` | differs |
+| hypot | `69f758a68115` | `69f758a68115` | identical |
+
+### Pending runs
+
 | Platform and runtime | Function, digest prefix / maximum ULP distance |
 | --- | --- |
 | Linux arm64 | Pending CI survey |

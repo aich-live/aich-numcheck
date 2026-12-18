@@ -3,10 +3,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { mask } from "./mask.ts";
 import { join } from "node:path";
-
-export const names = ("sin cos tan atan asin acos exp log pow atan2 sinh expm1 log1p cbrt " +
-  "cosh tanh asinh acosh atanh log2 log10 hypot").split(" ");
-export const pkg = (name: string) => "@stdlib/math-base-special-" + (name === "log" ? "ln" : name);
+import { flagged, names, pkg } from "./functions.ts";
 
 export function allowList(value: unknown): string[] {
   if (!Array.isArray(value) || !value.every(n => names.includes(n) || n === "**")) {
@@ -27,7 +24,7 @@ function safePower(rhs: string) {
   return rest.startsWith(")") && !rest.slice(1).trimStart().startsWith("**");
 }
 
-export function scan(source: string, allow: string[]) {
+export function scan(source: string, allow: string[], strict = false) {
   const skip = new Set<number>();
   const lineAt = (offset: number) => source.slice(0, offset).split("\n").length;
   const code = mask(source, offset => {
@@ -40,7 +37,7 @@ export function scan(source: string, allow: string[]) {
     if (allow.includes(op)) continue;
     if (op === "**") {
       if (safePower(code.slice(match.index + 2))) continue;
-    } else if (!names.includes(op)) continue;
+    } else if (!flagged(op, strict)) continue;
     const line = lineAt(match.index);
     if (!skip.has(line)) hits.push({ line, offset: match.index, name: op === "**" ? "pow" : op });
   }
@@ -59,14 +56,14 @@ function* files(path: string): Generator<string> {
   }
 }
 
-export function lint(paths: string[], config?: string) {
+export function lint(paths: string[], config?: string, strict = false) {
   if (!paths.length) throw new Error("Usage: numcheck lint <paths...>");
   const file = config ?? "numcheck.json";
   const allow = config || existsSync(file) ? allowList(JSON.parse(readFileSync(file, "utf8")).allow) : [];
   for (const path of paths.flatMap(p => [...files(p)])) {
     const source = readFileSync(path, "utf8");
     const lines = source.split("\n");
-    for (const { line, name } of scan(source, allow)) {
+    for (const { line, name } of scan(source, allow, strict)) {
       console.log(path + ":" + line + ": " + lines[line - 1].trim() + " → " + pkg(name));
       process.exitCode = 1;
     }

@@ -78,3 +78,32 @@ test("file paths, comment reasons and config allow lists", () => {
     rmSync(root, { recursive: true });
   }
 });
+
+test("lint selects measured differences by default and all approximations in strict mode", () => {
+  const root = mkdtempSync(join(tmpdir(), "numcheck-"));
+  try {
+    const path = join(root, "calls.js");
+    const measured = "sin cos tan atan asin acos exp log pow atan2 sinh expm1 log1p " +
+      "cosh asinh acosh atanh log10";
+    const calls = measured.split(" ").map(name => "Math." + name + "(x)");
+    calls.push("x ** y");
+    const extra = ["cbrt", "tanh", "log2", "hypot"].map(name => "Math." + name + "(x)");
+    writeFileSync(path, [...calls, ...extra, "Math.sqrt(x)"].join("\n"));
+    for (const strict of [false, true]) {
+      const result = check(path, ...(strict ? ["--strict"] : []));
+      expect(result.status).toBe(1);
+      const lines = result.stdout.trim().split("\n").map(line => line.split(": ")[1].split(" → ")[0]);
+      expect(lines).toEqual(strict ? [...calls, ...extra] : calls);
+    }
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test.each(["", "lint", "digest", "survey"])("usage for %s --help", command => {
+  const args = ["bin/numcheck.mjs", command, "--help"].filter(Boolean);
+  const result = spawnSync(process.execPath, args, { encoding: "utf8" });
+  expect(result.status).toBe(0);
+  expect(result.stderr).toBe("");
+  expect(result.stdout).toContain("Usage: numcheck " + command);
+});

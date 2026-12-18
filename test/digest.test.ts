@@ -52,3 +52,13 @@ test("survey reports every reference in both formats", () => {
     expect(row).toContain(name + " " + digest.slice(0, 12) + "/" + maxUlp);
   }
 });
+
+test.each(["--json", "--markdown"])("survey selects %s", flag => {
+  const args = ["bin/numcheck.mjs", "survey", flag];
+  const result = spawnSync(process.execPath, args, { encoding: "utf8" });
+  expect(result.status).toBe(0);
+  const output = result.stdout.trim();
+  expect(output.split("\n")).toHaveLength(1);
+  if (flag === "--json") expect(JSON.parse(output).results).toHaveLength(22);
+  else expect(output).toMatch(/^\| .* \| sin [a-f0-9]{12}\/\d+, .* \|$/);
+}, 30000);
