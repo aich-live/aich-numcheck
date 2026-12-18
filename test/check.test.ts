@@ -45,12 +45,12 @@ test("reports offending source lines across directories", () => {
     expect(result.status).toBe(1);
     const diagnostics = result.stdout.trim().split("\n");
     expect(diagnostics.map(line => line.slice(root.length + 1).split(" → ")[0])).toEqual([
-      join("a", "nested", "a.tsx:3: x ** 3 */ Math . atan2(y, x)"),
-      join("a", "nested", "a.tsx:6: x ** 20"),
-      join("a", "nested", "a.tsx:7: x ** 0.51"),
-      join("a", "nested", "a.tsx:8: x ** y"),
-      join("b", "b.mjs:1: Math.log1p(x)"),
-      join("b", "b.mjs:2: x ** -2"),
+      join("a", "nested", "a.tsx") + ":3: x ** 3 */ Math . atan2(y, x)",
+      join("a", "nested", "a.tsx") + ":6: x ** 20",
+      join("a", "nested", "a.tsx") + ":7: x ** 0.51",
+      join("a", "nested", "a.tsx") + ":8: x ** y",
+      join("b", "b.mjs") + ":1: Math.log1p(x)",
+      join("b", "b.mjs") + ":2: x ** -2",
     ]);
   } finally {
     rmSync(root, { recursive: true });
