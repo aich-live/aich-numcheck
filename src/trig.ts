@@ -30,7 +30,7 @@ function kernelCos(x: number, y: number): number {
   return u + (((1 - u) - hz) + (z * r - x * y));
 }
 
-// Past 2^20·π/2 the three-part π/2 no longer reduces exactly. Geometry never gets there; such an argument
+// Past 2^20·π/2 the three-part π/2 no longer reduces exactly. A large argument
 // is first taken modulo the double nearest 2π (an exact operation), which keeps it finite and portable.
 const medium = 1.6470993291652855e+06;
 

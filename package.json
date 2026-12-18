@@ -1,0 +1,28 @@
+{
+  "name": "@aich-live/libm",
+  "version": "0.1.0",
+  "description": "Reproducible IEEE 754 math for JavaScript and TypeScript",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "sideEffects": false,
+  "files": ["dist", "bin", "NOTICE", "LICENSE-MIT", "LICENSE-APACHE", "CHANGELOG.md"],
+  "bin": { "libm": "./bin/libm.mjs" },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.6"
+  }
+}
