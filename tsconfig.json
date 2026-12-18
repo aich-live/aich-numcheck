@@ -6,7 +6,8 @@
     "declaration": true,
     "outDir": "dist",
     "rootDir": "src",
-    "types": [],
+    "types": ["node"],
+    "rewriteRelativeImportExtensions": true,
     "noEmitOnError": true
   },
   "include": ["src"]

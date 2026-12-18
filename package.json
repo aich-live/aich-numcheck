@@ -1,28 +1,68 @@
 {
-  "name": "@aich-live/libm",
+  "name": "aich-numcheck",
   "version": "0.1.0",
-  "description": "Reproducible IEEE 754 math for JavaScript and TypeScript",
+  "description": "Check cross-platform numeric reproducibility in JavaScript and TypeScript",
   "license": "MIT OR Apache-2.0",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "sideEffects": false,
-  "files": ["dist", "bin", "NOTICE", "LICENSE-MIT", "LICENSE-APACHE", "CHANGELOG.md"],
-  "bin": { "libm": "./bin/libm.mjs" },
-  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "bin",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "CHANGELOG.md"
+  ],
+  "bin": {
+    "numcheck": "./bin/numcheck.mjs"
+  },
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
+    "./eslint": "./dist/eslint.js"
   },
   "scripts": {
     "build": "tsc",
     "test": "vitest run",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "pretest": "npm run build"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "eslint": "^9.39.0"
+  },
+  "peerDependencies": {
+    "eslint": ">=9"
+  },
+  "peerDependenciesMeta": {
+    "eslint": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@stdlib/math-base-special-sin": "^0.2.0",
+    "@stdlib/math-base-special-cos": "^0.2.0",
+    "@stdlib/math-base-special-tan": "^0.2.0",
+    "@stdlib/math-base-special-atan": "^0.2.0",
+    "@stdlib/math-base-special-asin": "^0.2.0",
+    "@stdlib/math-base-special-acos": "^0.2.0",
+    "@stdlib/math-base-special-exp": "^0.2.0",
+    "@stdlib/math-base-special-ln": "^0.2.0",
+    "@stdlib/math-base-special-pow": "^0.2.0",
+    "@stdlib/math-base-special-atan2": "^0.2.0",
+    "@stdlib/math-base-special-sinh": "^0.2.0",
+    "@stdlib/math-base-special-expm1": "^0.2.0",
+    "@stdlib/math-base-special-log1p": "^0.2.0",
+    "@stdlib/math-base-special-cbrt": "^0.2.0",
+    "@stdlib/math-base-special-cosh": "^0.2.0",
+    "@stdlib/math-base-special-tanh": "^0.2.0",
+    "@stdlib/math-base-special-asinh": "^0.2.0",
+    "@stdlib/math-base-special-acosh": "^0.2.0",
+    "@stdlib/math-base-special-atanh": "^0.2.0",
+    "@stdlib/math-base-special-log2": "^0.2.0",
+    "@stdlib/math-base-special-log10": "^0.2.0",
+    "@stdlib/math-base-special-hypot": "^0.2.0"
   }
 }

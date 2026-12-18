@@ -5,6 +5,13 @@ permissions:
   contents: read
 
 jobs:
+  reproducibility:
+    uses: ./.github/workflows/reproducibility.yml
+    with:
+      module: examples/square.mjs
+      export: square
+      inputs: examples/inputs.json
+
   test:
     strategy:
       fail-fast: false
@@ -19,11 +26,18 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: node scripts/compare.mjs
+      - shell: bash
+        run: |
+          node scripts/compare.mjs | tee survey.txt
+          tail -1 survey.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: survey-${{ matrix.os }}
+          path: survey.txt
 
   publish:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: test
+    needs: [test, reproducibility]
     runs-on: ubuntu-latest
     permissions:
       contents: read

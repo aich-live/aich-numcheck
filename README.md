@@ -1,94 +1,76 @@
-# @aich-live/libm
+# aich-numcheck
 
-Ten math functions for reproducible JavaScript and TypeScript calculations. The FreeBSD msun ports
-use IEEE 754 binary64 arithmetic, explicit word operations and fixed polynomial coefficients.
-They avoid native transcendental calls and keep the order of operations fixed.
+A one-bit change can give a content-addressed output a new identifier, change a geometry export,
+diverge a lockstep simulation or break a golden-file test. Some JavaScript Math functions can produce
+different binary64 results across platforms or runtime versions. See the [measurements](docs/measurements.md).
 
-This matters when geometry must regenerate the same coordinates, when a content address depends
-on every byte of a result, or when a lockstep simulation feeds each step into the next.
+Install with `npm install -D aich-numcheck` on Node.js 22 or newer. The tools use ESM.
 
-## API
-
-Install with `npm install @aich-live/libm`. The package ships ESM and TypeScript declarations,
-requires Node.js 22 or newer and has no runtime dependencies.
-
-```js
-import libm, { sin, atan2 } from "@aich-live/libm";
-
-const angle = atan2(3, 4);
-const point = [libm.cos(angle), sin(angle)];
-```
-
-All arguments and results are numbers. The default object contains the same ten named functions.
-
-- `sin(x)`, `cos(x)` and `tan(x)` take radians.
-- `asin(x)` and `acos(x)` take values in [−1, 1]. They and `atan(x)` return radians.
-- `atan2(y, x)` returns the signed angle from the positive x-axis in radians.
-- `exp(x)` computes e raised to x. `log(x)` is the natural logarithm.
-- `pow(x, y)` raises x to the power y.
-
-## Accuracy
-
-The tests measure distance in representable binary64 steps (ULPs) from native Math on 20,000
-deterministic samples per function. Observations below are from Node.js 26.9.0 on macOS arm64.
-The limits apply to these samples. Native results serve as a comparison, with no assumption of
-correct rounding.
-
-| Function | Maximum observed ULPs | Test limit in ULPs |
-| --- | ---: | ---: |
-| sin | 1 | 1 |
-| cos | 1 | 1 |
-| tan | 2 | 2 |
-| asin | 2 | 2 |
-| acos | 1 | 2 |
-| atan | 1 | 1 |
-| atan2 | 1 | 1 |
-| exp | 1 | 1 |
-| log | 1 | 1 |
-| pow | 55 | 64 |
-
-Angle samples have magnitude below 10,000. The exp test takes their remainder modulo 700.
-The inverse sine and cosine tests use [−1, 1], and atan2 pairs angles with those samples.
-Log inputs span 10⁻¹⁰ to 10¹⁰. The pow test takes those inputs modulo 50 and exponents in [−3, 3].
-It also checks relative error below 10⁻¹³. General powers use exp and log, so errors can grow
-with the magnitude of the exponent.
-
-For angles larger than about 1.647 million radians in magnitude, reduction first takes the
-remainder modulo the binary64 approximation of 2π. This can lose most of the phase information.
-The huge-angle tests check that reduction behavior separately.
-
-## Check for native math
+## Find platform-dependent operations
 
 ```sh
-npx @aich-live/libm check src examples
+npx numcheck lint src examples/square.mjs
 ```
 
-The no-native-math checker walks JavaScript and TypeScript directories, including JSX and TSX,
-skipping node_modules, .git and symbolic links inside the tree. It prints the file, line number
-and source line for direct Math calls to the ten functions above, hyperbolic functions and their
-inverses, expm1, log1p, log2, log10, cbrt and hypot. It also reports `**` except for literal
-exponents `2` and `0.5` and decimal BigInt literal bases.
+The checker scans JS and TS files recursively, skipping node_modules and .git. It reports direct
+Math calls and general exponentiation with the source line and suggested package. Literal powers
+2 and 0.5 are allowed. Exit codes are 0 for clean, 1 for findings and 2 for usage or file errors.
+This source scan cannot resolve aliases or local bindings.
 
-Exit status is 0 for clean input, 1 for findings and 2 for usage or file errors. The regex scan
-is approximate. It skips comments and strings including template substitutions, cannot resolve
-aliases or computed properties, and may flag shadowed names or complex expressions.
+| Operation | Replace with |
+| --- | --- |
+| Math.sin | @stdlib/math-base-special-sin |
+| Math.atan2 | @stdlib/math-base-special-atan2 |
+| Math.log | @stdlib/math-base-special-ln |
+| Math.pow or ** | @stdlib/math-base-special-pow |
+| Math.expm1 | @stdlib/math-base-special-expm1 |
 
-## Cross-platform evidence
+Install the relevant stdlib packages directly and import their default functions. Check arity
+when replacing variadic operations such as Math.hypot with the two-argument reference.
 
-Run `npm ci && npm test && npm run build`, then `node scripts/compare.mjs`.
-Record each run below. Both implementations receive the same inputs generated with the ported pow.
-The digest covers 200,000 big-endian binary64 results in the order in `scripts/sweep.mjs`.
-For the digest, sin, cos, tan, atan and exp use angles modulo 700. Pow uses the full positive base.
-A matching digest establishes agreement on this sweep only.
+Append `// numcheck-allow: display rounding only` to a line or put it directly above.
+For project exceptions use `numcheck.json` in the working directory or `--config path.json`.
+For example, `{"allow":["sin","**"]}` permits Math.sin and exponentiation.
 
-Pinned libm SHA-256 is `13105ecc6f7f57dcfa9d21a614c0973f0bd01893cd8e2c4c3a32a4c7e533611e`.
+With ESLint 9 or newer, add this flat configuration and configure a parser for TypeScript as needed.
 
-| Architecture | Platform | Node | V8 | Math SHA-256 | libm SHA-256 |
-| --- | --- | --- | --- | --- | --- |
-| arm64 | pending | — | — | — | — |
-| x64 (x86_64) | pending | — | — | — | — |
+```js
+import numcheck from "aich-numcheck/eslint";
+
+export default [{
+  plugins: { numcheck },
+  rules: { "numcheck/no-platform-math": ["error", { allow: [] }] },
+}];
+```
+
+## Compare output bits
+
+```sh
+npx numcheck digest examples/square.mjs --export square --inputs examples/inputs.json --record base.json
+npx numcheck digest examples/square.mjs --export square --inputs examples/inputs.json --verify base.json
+```
+
+Use a trusted Node-importable module with a synchronous unary numeric export. A specification such as
+`{"ranges":[{"start":-4,"step":1,"count":9,"divisor":4}],"values":[10]}` evaluates
+`(start + i * step) / divisor` for i from zero through count minus one. Grid components and integer
+intermediates must be safe integers. The divisor defaults to 1 and must be a positive power of two.
+Ranges run in order, followed by optional finite values and then both signs of zero, the smallest
+subnormal, infinity, NaN, ±1e100 and ±Number.MAX_VALUE. Use `{}` for just the special cases.
+
+The digest hashes consecutive big-endian binary64 output words with SHA-256. A baseline stores
+input and output words as hex. Verification exits 1 on drift and shows up to five differences.
+An equal digest covers only the sampled inputs. Keep module logging off stdout.
+
+The reusable [workflow](.github/workflows/reproducibility.yml) takes `module`, `export` and `inputs`
+as strings. It runs npm ci, builds if configured and compares four artifacts. See the
+[example call](.github/workflows/ci.yml). External callers need a locked installation of aich-numcheck.
+
+## Survey the current runtime
+
+`npx numcheck survey` prints one JSON line and one Markdown row. Each entry gives the native digest
+and maximum distance in units in the last place (ULPs) from the stdlib reference. The row uses
+12 hexadecimal digest characters followed by a slash and the maximum distance.
 
 ## License
 
-MIT OR Apache-2.0, at your option. See [LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE)
-and [NOTICE](NOTICE) for the preserved Sun Microsystems notices.
+MIT OR Apache-2.0
