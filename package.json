@@ -1,6 +1,6 @@
 {
   "name": "aich-numcheck",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Check cross-platform numeric reproducibility in JavaScript and TypeScript",
   "license": "MIT OR Apache-2.0",
   "type": "module",
@@ -10,28 +10,31 @@
   "sideEffects": false,
   "files": [
     "dist",
-    "bin",
+    "NOTICE",
     "LICENSE-MIT",
-    "LICENSE-APACHE",
-    "CHANGELOG.md"
+    "LICENSE-APACHE"
   ],
   "bin": {
-    "numcheck": "./bin/numcheck.mjs"
+    "numcheck": "./dist/numcheck.mjs"
   },
   "exports": {
     "./eslint": "./dist/eslint.js"
   },
   "scripts": {
-    "build": "tsc",
-    "test": "vitest run",
+    "build": "tsc && node -e \"require('node:fs').copyFileSync('bin/numcheck.mjs','dist/numcheck.mjs')\"",
+    "test": "vitest run && node --test test/examples.mjs",
     "prepack": "npm run build",
-    "pretest": "npm run build"
+    "pretest": "npm run build",
+    "site:dev": "npm run build && vitepress dev site",
+    "site:build": "npm run build && vitepress build site"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12",
-    "eslint": "^9.39.0"
+    "eslint": "^9.39.0",
+    "vitepress": "1.6.4",
+    "vue": "3.5.22"
   },
   "peerDependencies": {
     "eslint": ">=9"
@@ -64,5 +67,10 @@
     "@stdlib/math-base-special-log2": "^0.2.0",
     "@stdlib/math-base-special-log10": "^0.2.0",
     "@stdlib/math-base-special-hypot": "^0.2.0"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aich-live/aich-numcheck.git"
+  },
+  "homepage": "https://numcheck.aich.live"
 }

@@ -2,7 +2,7 @@
 // The type-only import keeps ESLint optional for command-line use.
 import type { Rule } from "eslint";
 import { pkg } from "./functions.ts";
-import { allowList, scan } from "./lint.ts";
+import { allowList, scan } from "./scan.ts";
 
 const rule: Rule.RuleModule = {
   meta: {

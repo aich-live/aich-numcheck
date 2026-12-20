@@ -36,6 +36,9 @@ jobs:
           SPEC: ${{ inputs.inputs }}
         run: |
           cli=node_modules/aich-numcheck/bin/numcheck.mjs
+          if [[ -f node_modules/aich-numcheck/dist/numcheck.mjs ]]; then
+            cli=node_modules/aich-numcheck/dist/numcheck.mjs
+          fi
           if [[ -f bin/numcheck.mjs ]]; then cli=bin/numcheck.mjs; fi
           node "$cli" digest "$MODULE" --export "$EXPORT_NAME" --inputs "$SPEC" > digest.txt
       - uses: actions/upload-artifact@v4

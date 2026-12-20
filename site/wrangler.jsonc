@@ -1,0 +1,5 @@
+{
+  "name": "aich-live-numcheck-site",
+  "assets": { "directory": "./.vitepress/dist" },
+  "routes": [{ "pattern": "numcheck.aich.live", "custom_domain": true }]
+}
