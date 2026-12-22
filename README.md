@@ -33,10 +33,10 @@ Both flag general exponentiation.
 
 | Mode | Findings | Median scans/s |
 | --- | ---: | ---: |
-| Default | @@DEFAULT_FINDINGS@@ | @@DEFAULT_RATE@@ |
-| Strict | @@STRICT_FINDINGS@@ | @@STRICT_RATE@@ |
+| Default | 14 | 3,011 |
+| Strict | 16 | 2,888 |
 
-Machine: @@MACHINE@@. Runtime: @@RUNTIME@@.
+Machine: Intel Xeon Platinum 8255C at 2.50 GHz (Linux x64). Runtime: Node.js v22.23.3.
 The [benchmark][benchmark] takes the median of nine three-second batches per mode after
 one second of warm-up per mode. Timing excludes file loading, worker messages and rendering.
 <!-- #endregion performance -->
