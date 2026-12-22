@@ -3,28 +3,53 @@
 Find JavaScript operations that can vary across machines and compare numeric results bit for bit.
 
 [![CI][ci-badge]][ci]
-[![npm][npm-badge]][npm]
 [![License][license-badge]](#license)
 
 [ci-badge]: https://github.com/aich-live/aich-numcheck/actions/workflows/ci.yml/badge.svg
 [ci]: https://github.com/aich-live/aich-numcheck/actions/workflows/ci.yml
-[npm-badge]: https://img.shields.io/npm/v/aich-numcheck
-[npm]: https://www.npmjs.com/package/aich-numcheck
 [license-badge]: https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue
 
-## What it does
+## Why use it
 
-- Scan JavaScript and TypeScript for direct Math calls and general exponentiation.
-- Apply the same checks in ESLint or [try a snippet](https://numcheck.aich.live/examples.html).
-- Compare SHA-256 digests of IEEE 754-2019 §3.6 binary64 output words, including signed zeros.
-- Survey 22 Math functions from ECMA-262 (2025) §21.3.2 against stdlib references.
-  Report differences in units in the last place (ULPs). Inputs have no prescribed physical units.
+<!-- #region why -->
+- Find calls worth reviewing before comparing builds. In the [Node 22 survey][measurements],
+  18 of 22 Math functions produced different output digests on macOS arm64 and Linux x64.
+- Get the line and suggested replacement package in ESLint or at the command line.
+  The scanner skips literal squares and square roots such as `x ** 2` and `x ** 0.5`.
+- Keep exceptions narrow. Allow one operation by name or annotate a line with `// numcheck-allow:`
+  followed by a reason.
+- Verify saved outputs bit for bit, including the sign of zero. A mismatch shows up to five
+  differing samples.
+
+The scanner cannot resolve aliases or shadowed names.
+<!-- #endregion why -->
+
+## Performance
+
+<!-- #region performance -->
+One scan reads the [150-line geometry module][geometry] from memory without executing it.
+Default mode checks the functions whose survey digests differed. Strict mode checks all 22.
+Both flag general exponentiation.
+
+| Mode | Findings | Median scans/s |
+| --- | ---: | ---: |
+| Default | @@DEFAULT_FINDINGS@@ | @@DEFAULT_RATE@@ |
+| Strict | @@STRICT_FINDINGS@@ | @@STRICT_RATE@@ |
+
+Machine: @@MACHINE@@. Runtime: @@RUNTIME@@.
+The [benchmark][benchmark] takes the median of nine three-second batches per mode after
+one second of warm-up per mode. Timing excludes file loading, worker messages and rendering.
+<!-- #endregion performance -->
 
 ## Install
 
-Run `npm install -D aich-numcheck` on Node.js 22 or later. The tools use ES modules.
-CI covers Linux x64 and arm64, macOS and Windows.
-For the plugin examples, also run `npm install -D eslint@^9`. The plugin requires ESLint 9 or later.
+<!-- #region install -->
+Use Node.js 22 or later. Install from GitHub with `npm install -D github:aich-live/aich-numcheck`.
+The CLI works without ESLint. For the example below, also run `npm install -D eslint@^9`.
+<!-- #endregion install -->
+
+The tools use ES modules. CI covers Linux x64 and arm64, macOS and Windows.
+The plugin requires ESLint 9 or later. [Try a snippet](https://numcheck.aich.live/examples.html).
 
 ## Quick start
 
@@ -206,6 +231,10 @@ and Linux x64 on Node 22. The scanner uses that list even when run on another ru
 
 ## Determinism and platforms
 
+The survey compares Math functions from ECMA-262 (2025) §21.3.2 against stdlib references.
+It reports differences in units in the last place (ULPs). Inputs have no prescribed physical units.
+Digests cover IEEE 754-2019 §3.6 binary64 output words.
+
 The survey restarts the same pseudorandom sequence for each function.
 Native results can vary with the engine version even on the same hardware.
 Compare raw words when a change to a single bit matters.
@@ -221,6 +250,8 @@ MIT OR Apache-2.0. Copyright 2026 aich-live contributors.
 The survey uses [stdlib](https://stdlib.io/) as its independent numerical reference.
 
 <!-- #region sources -->
+[geometry]: https://github.com/aich-live/aich-numcheck/blob/main/site/geometry.js
+[benchmark]: https://github.com/aich-live/aich-numcheck/blob/main/bench/site.mjs
 [measurements]: https://github.com/aich-live/aich-numcheck/blob/main/docs/measurements.md#numcheck-survey-results
 [cli-tests]: https://github.com/aich-live/aich-numcheck/blob/main/test/check.test.ts
 [rules]: https://github.com/aich-live/aich-numcheck/blob/main/test/eslint.test.ts

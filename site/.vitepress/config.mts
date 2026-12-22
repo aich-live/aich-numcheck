@@ -1,4 +1,4 @@
-// Shared VitePress configuration for npm libraries.
+// Shared VitePress configuration for libraries.
 // Package metadata supplies the title, canonical origin and external links.
 import { defineConfig } from "vitepress"
 import pkg from "../../package.json"
@@ -17,7 +17,6 @@ export default defineConfig({
       { text: "Examples", link: "/examples" },
       { text: "Validation", link: "/validation" },
       { text: "GitHub", link: github },
-      { text: "npm", link: `https://www.npmjs.com/package/${pkg.name}` },
     ],
     footer: { message: pkg.license },
   },
