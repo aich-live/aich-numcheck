@@ -9,6 +9,12 @@ Find JavaScript operations that can vary across machines and compare numeric res
 [ci]: https://github.com/aich-live/aich-numcheck/actions/workflows/ci.yml
 [license-badge]: https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue
 
+[![Source file with the operations that can differ between machines marked](https://raw.githubusercontent.com/aich-live/aich-numcheck/main/docs/demo.webp)](https://numcheck.aich.live)
+
+**[Live demo](https://numcheck.aich.live)** · [Guide](https://numcheck.aich.live/guide) · [Examples](https://numcheck.aich.live/examples) · [API](https://numcheck.aich.live/api) · [Validation](https://numcheck.aich.live/validation)
+
+**Speed:** 3,011 scans per second of a 150-line module. [Conditions and more figures](#performance)
+
 ## Why use it
 
 <!-- #region why -->
