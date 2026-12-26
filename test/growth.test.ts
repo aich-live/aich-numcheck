@@ -2,6 +2,7 @@
 // Each case compares one long text with many short texts of the same total length.
 // Linear work gives a ratio near 1. Work that grows with the square gives about 16.
 import { expect, test } from "vitest";
+import { excerpts } from "../src/excerpt.ts";
 import { mask } from "../src/mask.ts";
 import { scan } from "../src/scan.ts";
 
@@ -15,6 +16,7 @@ const comment = lines(" words in a comment");
 const cases: [string, number, (length: number) => string][] = [
   ["divisions", 500, lines("const a = b / c;")],
   ["findings", 500, lines("const a = Math.sin(x) + x ** y;")],
+  ["findings on one line", 500, length => "const a = Math.sin(x) + x ** y;".repeat(length)],
   ["allowed lines", 500, lines("Math.sin(x) // numcheck-allow: rendering")],
   ["quoted words", 500, lines("a['word'] = 'word';")],
   ["quotes without an end", 500, lines("it's")],
@@ -24,6 +26,12 @@ const cases: [string, number, (length: number) => string][] = [
   ["a comment after the object", 100, length => "Math\n/*" + comment(length) + "*/"],
   ["brackets in regular expressions", 500, length => "x = " + "=/[/".repeat(length) + "]\n"],
 ];
+
+/** Find and show, as the command does. */
+function lint(source: string) {
+  const excerpt = excerpts(source);
+  for (const { offset } of scan(source, [])) excerpt(offset);
+}
 
 /**
  * Time of the long text over the time of the short ones. Both run in turn, so a busy machine slows both.
@@ -35,7 +43,7 @@ function ratio(long: string[], short: string[]) {
   for (let round = 0; round < rounds && performance.now() - began < 1000; round++) {
     for (const [index, sources] of [long, short].entries()) {
       const start = performance.now();
-      for (const source of sources) scan(source, []);
+      for (const source of sources) lint(source);
       best[index] = Math.min(best[index], performance.now() - start);
     }
   }

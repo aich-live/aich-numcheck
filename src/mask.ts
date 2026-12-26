@@ -1,9 +1,15 @@
 // Hide literal text while retaining template expressions and static member names.
 // Preserve offsets so CLI and ESLint locations refer to the original source.
 // Look back over blanks only and never search a range without an end twice, so time is linear.
-const string = /(["'])(?:\\.|(?!\1)[^\\\n])*(\1?)/y;
 const template = /\\[\s\S]|\$\{|`/g;
 const flags = /[a-z]*/y;
+const lineFeed = 10;
+const backslash = 92;
+
+/** Whether a character ends a line. A backslash does not escape such a character. */
+function endsLine(code: number) {
+  return code === lineFeed || code === 13 || code === 0x2028 || code === 0x2029;
+}
 
 function templateEnd(source: string, start: number, depths: number[]) {
   template.lastIndex = start;
@@ -58,10 +64,17 @@ function bodies(source: string, from: number) {
 function literals(source: string) {
   const open: Record<string, number> = { '"': 0, "'": 0, "/": 0 };
   let line = { from: 0, to: 0, ends: new Int32Array(0) };
-  const stringEnd = (i: number) => {
-    string.lastIndex = i;
-    if (string.exec(source)?.[2]) return string.lastIndex;
-    open[source[i]] = string.lastIndex;
+  // A repeated choice in a regular expression would keep a place to return to for each character.
+  const stringEnd = (start: number) => {
+    const quote = source.charCodeAt(start);
+    let i = start + 1;
+    for (; i < source.length; i++) {
+      const code = source.charCodeAt(i);
+      if (code === quote) return i + 1;
+      if (code === lineFeed || (code === backslash && endsLine(source.charCodeAt(i + 1)))) break;
+      if (code === backslash) i++;
+    }
+    open[source[start]] = i;
     return 0;
   };
   const commentEnd = (i: number) => {
