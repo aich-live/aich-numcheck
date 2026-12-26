@@ -13,7 +13,7 @@ Find JavaScript operations that can vary across machines and compare numeric res
 
 **[Live demo](https://numcheck.aich.live)** · [Guide](https://numcheck.aich.live/guide) · [Examples](https://numcheck.aich.live/examples) · [API](https://numcheck.aich.live/api) · [Validation](https://numcheck.aich.live/validation)
 
-**Speed:** 3,011 scans per second of a 150-line module. [Conditions and more figures](#performance)
+**Speed:** 10,129 scans per second of a 150-line module. [Conditions and more figures](#performance)
 
 ## Why use it
 
@@ -39,10 +39,10 @@ Both flag general exponentiation.
 
 | Mode | Findings | Median scans/s |
 | --- | ---: | ---: |
-| Default | 14 | 3,011 |
-| Strict | 16 | 2,888 |
+| Default | 14 | 10,129 |
+| Strict | 16 | 10,199 |
 
-Machine: Intel Xeon Platinum 8255C at 2.50 GHz (Linux x64). Runtime: Node.js v22.23.3.
+Machine: Intel Xeon Platinum 8255C at 2.50 GHz (Linux x64). Runtime: Node.js v22.23.4.
 The [benchmark][benchmark] takes the median of nine three-second batches per mode after
 one second of warm-up per mode. Timing excludes file loading, worker messages and rendering.
 <!-- #endregion performance -->

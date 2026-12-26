@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.2
 
 - Lint time now grows in proportion to the length of a file. Versions up to 0.1.1 went back to the start
   of the text at each division sign, quoted word and finding, and tried runs of blanks, unclosed quotes
