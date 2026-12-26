@@ -1,7 +1,6 @@
 // Hide literal text while retaining template expressions and static member names.
 // Preserve offsets so CLI and ESLint locations refer to the original source.
 // Look back over blanks only and never search a range without an end twice, so time is linear.
-const string = /(["'])(?:\\.|(?!\1)[^\\\n])*(\1?)/y;
 const template = /\\[\s\S]|\$\{|`/g;
 const flags = /[a-z]*/y;
 
@@ -58,10 +57,17 @@ function bodies(source: string, from: number) {
 function literals(source: string) {
   const open: Record<string, number> = { '"': 0, "'": 0, "/": 0 };
   let line = { from: 0, to: 0, ends: new Int32Array(0) };
-  const stringEnd = (i: number) => {
-    string.lastIndex = i;
-    if (string.exec(source)?.[2]) return string.lastIndex;
-    open[source[i]] = string.lastIndex;
+  // A repeated choice in a regular expression would keep a place to return to for each character.
+  const stringEnd = (start: number) => {
+    const quote = source[start];
+    let i = start + 1;
+    while (i < source.length && source[i] !== quote && source[i] !== "\n") {
+      const escaped = source[i] === "\\";
+      if (escaped && "\n\r\u2028\u2029".includes(source[i + 1])) break;
+      i += escaped ? 2 : 1;
+    }
+    if (source[i] === quote) return i + 1;
+    open[quote] = i;
     return 0;
   };
   const commentEnd = (i: number) => {

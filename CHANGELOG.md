@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- `numcheck lint` prints at most 120 characters of a source line with each finding, with `…` where a part is left
+  out. It printed the whole line before, so a file of 199 kB on one line with 100 findings gave 19.9 MB of
+  output. Lines of up to 120 characters print as before
+  ([#2](https://github.com/aich-live/aich-numcheck/issues/2)).
+- Read quoted strings of any length. A string of more than 8.38 million characters ended the lint with
+  "Maximum call stack size exceeded".
+
 ## 0.1.2
 
 - Lint time now grows in proportion to the length of a file. Versions up to 0.1.1 went back to the start

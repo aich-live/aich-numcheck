@@ -2,6 +2,7 @@
 // Keep filesystem access separate from the browser scanner.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { excerpts } from "./excerpt.ts";
 import { pkg } from "./functions.ts";
 import { allowList, scan } from "./scan.ts";
 
@@ -23,9 +24,9 @@ export function lint(paths: string[], config?: string, strict = false) {
   const allow = config || existsSync(file) ? allowList(JSON.parse(readFileSync(file, "utf8")).allow) : [];
   for (const path of paths.flatMap(p => [...files(p)])) {
     const source = readFileSync(path, "utf8");
-    const lines = source.split("\n");
-    for (const { line, name } of scan(source, allow, strict)) {
-      console.log(path + ":" + line + ": " + lines[line - 1].trim() + " → " + pkg(name));
+    const excerpt = excerpts(source);
+    for (const { line, offset, name } of scan(source, allow, strict)) {
+      console.log(path + ":" + line + ": " + excerpt(offset) + " → " + pkg(name));
       process.exitCode = 1;
     }
   }

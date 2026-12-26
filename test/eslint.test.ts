@@ -26,5 +26,9 @@ new RuleTester().run("no-platform-math", plugin.rules["no-platform-math"], {
     { code: "Math?.atan2(y,x)", errors: [{ message: /@stdlib\/math-base-special-atan2/ }] },
     { code: "x ** 2 ** y", errors: [{ message: /special-pow/ }, { message: /special-pow/ }] },
     { code: "Math.log(x)", errors: [{ message: /special-ln/ }] },
+    {
+      code: "a=b+c;".repeat(100) + "Math.sin(x)",
+      errors: [{ message: "Use @stdlib/math-base-special-sin for portable results", line: 1, column: 601 }],
+    },
   ],
 });
