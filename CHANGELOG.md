@@ -5,7 +5,7 @@
 - Lint time now grows in proportion to the length of a file. Versions up to 0.1.1 went back to the start
   of the text at each division sign, quoted word and finding, and tried runs of blanks, unclosed quotes
   or comments, and character classes repeatedly. A file of 19,200 lines (532 kB) with 1,792 findings
-  took 2.3 s and takes 13 ms on an Apple M6 with Node.js 26. Findings, positions and
+  took 0.95 s and takes 4 ms on an Apple M6 with Node.js 26. Findings, positions and
   their order are unchanged ([#1](https://github.com/aich-live/aich-numcheck/issues/1)).
 
 ## 0.1.1

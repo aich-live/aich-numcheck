@@ -86,7 +86,8 @@ function literals(source: string) {
 
 export function mask(source: string, comment: (offset: number) => void) {
   const depths: number[] = [];
-  const chars = source.split("");
+  let masked = "";
+  let copied = 0;
   const literalEnd = literals(source);
   for (let i = 0; i < source.length; i++) {
     const c = source[i];
@@ -111,10 +112,9 @@ export function mask(source: string, comment: (offset: number) => void) {
         continue;
       }
     }
-    for (; i < end; i++) {
-      if (chars[i] !== "\n") chars[i] = " ";
-    }
-    i--;
+    masked += source.slice(copied, i) + source.slice(i, end).replace(/[^\n]+/g, run => " ".repeat(run.length));
+    copied = end;
+    i = end - 1;
   }
-  return chars.join("");
+  return masked + source.slice(copied);
 }

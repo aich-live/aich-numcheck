@@ -6,7 +6,7 @@ import { mask } from "../src/mask.ts";
 import { scan } from "../src/scan.ts";
 
 const times = 16;
-const rounds = 5;
+const rounds = 40;
 const limit = 4;
 
 const lines = (line: string) => (length: number) => (line + "\n").repeat(length);
@@ -25,31 +25,32 @@ const cases: [string, number, (length: number) => string][] = [
   ["brackets in regular expressions", 500, length => "x = " + "=/[/".repeat(length) + "]\n"],
 ];
 
-/** The shortest of a few runs is the one that the machine disturbed least. Slow work runs once. */
-function time(sources: string[]) {
-  let best = Infinity;
-  for (let round = 0; round < rounds && (best < 500 || !round); round++) {
-    const start = performance.now();
-    for (const source of sources) scan(source, []);
-    best = Math.min(best, performance.now() - start);
+/**
+ * Time of the long text over the time of the short ones. Both run in turn, so a busy machine slows both.
+ * The shortest of many runs is the one that it disturbed least. Slow work runs less often.
+ */
+function ratio(long: string[], short: string[]) {
+  const best = [Infinity, Infinity];
+  const began = performance.now();
+  for (let round = 0; round < rounds && performance.now() - began < 1000; round++) {
+    for (const [index, sources] of [long, short].entries()) {
+      const start = performance.now();
+      for (const source of sources) scan(source, []);
+      best[index] = Math.min(best[index], performance.now() - start);
+    }
   }
-  return best;
+  return best[0] / best[1];
 }
 
 test.each(cases)("%s", (_, length, text) => {
   const short = Array.from({ length: times }, () => text(length));
-  const long = [text(length * times)];
-  time(short);
-  time(long);
-  expect(time(long) / time(short)).toBeLessThan(limit);
+  expect(ratio([text(length * times)], short)).toBeLessThan(limit);
 }, 60000);
 
 test("classes in a regular expression without an end", () => {
   // Trying each class both ways doubles the work per class: 2 to the power of 22 steps here.
   const text = (classes: number, length: number) => lines("x = /" + "[a]".repeat(classes))(length);
-  const [few, many] = [text(1, 2200), text(22, 100)];
-  time([few]);
-  expect(time([many]) / time([few])).toBeLessThan(limit);
+  expect(ratio([text(22, 100)], [text(1, 2200)])).toBeLessThan(limit);
 }, 60000);
 
 test("a bracket opens a class only if the expression can end after it", () => {
