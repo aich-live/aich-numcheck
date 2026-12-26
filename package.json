@@ -34,7 +34,12 @@
     "vitest": "^4.1.12",
     "eslint": "^9.39.0",
     "vitepress": "1.6.4",
-    "vue": "3.5.22"
+    "vue": "3.5.42"
+  },
+  "overrides": {
+    "vitepress": {
+      "vite": "6.4.6"
+    }
   },
   "peerDependencies": {
     "eslint": ">=9"
