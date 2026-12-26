@@ -3,16 +3,11 @@ import { readFileSync } from 'node:fs'
 
 const geometry = readFileSync(new URL('../site/geometry.js', import.meta.url), 'utf8').trimEnd()
 
-/**
- * The rule gets the text of a file through the few members of the ESLint context that it reads.
- * It goes back to the start of the text at each finding and each division sign,
- * so four times the lines take up to sixteen times as long.
- */
+/** The rule gets the text of a file through the few members of the ESLint context that it reads. */
 function lint(source, size) {
   const lines = source.split('\n')
   return {
     size,
-    limits: { growth: 24 },
     entry: '/eslint',
     prepare: ({ default: { rules } }, size) => ({ rule: rules['no-platform-math'],
       text: Array.from({ length: size }, (_, i) => lines[i % lines.length]).join('\n') }),
