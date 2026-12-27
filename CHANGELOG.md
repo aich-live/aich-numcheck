@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4
+
+- End line comments at CR, U+2028 and U+2029 as well as LF and CRLF. A comment could hide later
+  calls or apply its exception to the wrong line. The CLI now shows the matching line of source.
+- Ignore calls written inside quoted strings continued with a backslash across a line break.
+  The CLI and ESLint still report calls after the closing quote at their original positions.
+
 ## 0.1.3
 
 - `numcheck lint` prints at most 120 characters of a source line with each finding, with `…` where a part is left

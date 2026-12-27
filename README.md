@@ -97,6 +97,7 @@ Use `numcheck --help` or `numcheck <command> --help`. Command errors exit with s
 | --config | JSON file | Override numcheck.json in the working directory |
 
 Run `npx numcheck lint src`. Each finding prints the path, line number, source and suggested package.
+The CLI and ESLint count CRLF as one line break and also recognize LF, CR, U+2028 and U+2029.
 Of a source line above 120 characters it prints the 120 around the finding.
 Exit status is 0 for clean files and 1 for findings. Missing paths and invalid allow lists fail.
 

@@ -21,9 +21,11 @@ function splits(source: string, offset: number) {
  * the offset, with an ellipsis for each part left out. Offsets come in ascending order.
  */
 export function excerpts(source: string) {
+  // For slicing only, either half of CRLF is a boundary. Preserve all UTF-16 offsets.
+  const boundaries = source.replace(/[\r\u2028\u2029]/g, "\n");
   let line = { start: 0, end: 0, next: 0 };
   return (offset: number) => {
-    if (offset >= line.next) line = lineAround(source, offset);
+    if (offset >= line.next) line = lineAround(boundaries, offset);
     const { start, end } = line;
     const from = Math.max(start, Math.min(offset - width / 2, end - width));
     const to = Math.min(from + width, end);

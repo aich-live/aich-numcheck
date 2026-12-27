@@ -26,7 +26,8 @@ function safePower(rhs: string) {
 /** Offsets of the line starts in ascending order. */
 function lineStarts(source: string) {
   const starts = [0];
-  for (let i = source.indexOf("\n"); i >= 0; i = source.indexOf("\n", i + 1)) starts.push(i + 1);
+  const breaks = /\r\n|[\r\n\u2028\u2029]/g;
+  while (breaks.test(source)) starts.push(breaks.lastIndex);
   return starts;
 }
 

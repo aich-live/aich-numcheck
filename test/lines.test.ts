@@ -81,3 +81,28 @@ test("a string of nine million characters without an end hides nothing", () => {
   expect({ status, stderr }).toEqual({ status: 1, stderr: "" });
   expect(found).toHaveLength(1);
 }, 60000);
+
+const breaks = ["\n", "\r", "\r\n", "\u2028", "\u2029"];
+
+test.each(breaks)("comments end at %j and suppress only the intended line", separator => {
+  const text = [
+    "// note",
+    "Math.sin(a);",
+    "Math.cos(b); // numcheck-allow: chart",
+    "// numcheck-allow: plot",
+    "Math.log(c);",
+    "Math.exp(d);",
+  ].join(separator);
+  const { status, stderr, found } = lint(text);
+  expect({ status, stderr }).toEqual({ status: 1, stderr: "" });
+  expect(found).toEqual([
+    { line: 2, printed: "Math.sin(a);" },
+    { line: 6, printed: "Math.exp(d);" },
+  ]);
+});
+
+test.each(breaks)("a string continued across %j hides calls until its closing quote", separator => {
+  const last = "Math.sin(x)'; Math.cos(y);";
+  const { found } = lint("const s = 'text\\" + separator + last);
+  expect(found).toEqual([{ line: 2, printed: last }]);
+});

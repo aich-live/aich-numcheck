@@ -3,13 +3,8 @@
 // Look back over blanks only and never search a range without an end twice, so time is linear.
 const template = /\\[\s\S]|\$\{|`/g;
 const flags = /[a-z]*/y;
-const lineFeed = 10;
+const lineEndPattern = /[\r\n\u2028\u2029]/g;
 const backslash = 92;
-
-/** Whether a character ends a line. A backslash does not escape such a character. */
-function endsLine(code: number) {
-  return code === lineFeed || code === 13 || code === 0x2028 || code === 0x2029;
-}
 
 function templateEnd(source: string, start: number, depths: number[]) {
   template.lastIndex = start;
@@ -24,8 +19,8 @@ function templateEnd(source: string, start: number, depths: number[]) {
 }
 
 function lineEnd(source: string, offset: number) {
-  const newline = source.indexOf("\n", offset);
-  return newline < 0 ? source.length : newline;
+  lineEndPattern.lastIndex = offset;
+  return lineEndPattern.exec(source)?.index ?? source.length;
 }
 
 /** Offset of the last character before `offset` that is not blank, or -1. */
@@ -51,7 +46,7 @@ function bodies(source: string, from: number) {
   for (let i = to - from - 1; i >= 0; i--) {
     const c = source[from + i];
     const escaped = c === "\\";
-    if (escaped && (i + 1 === to - from || /[\r\u2028\u2029]/.test(source[from + i + 1]))) continue;
+    if (escaped && i + 1 === to - from) continue;
     const next = escaped ? i + 2 : i + 1;
     classes[i] = c === "]" ? next : classes[next];
     if (c === "/") ends[i] = from + next;
@@ -71,8 +66,12 @@ function literals(source: string) {
     for (; i < source.length; i++) {
       const code = source.charCodeAt(i);
       if (code === quote) return i + 1;
-      if (code === lineFeed || (code === backslash && endsLine(source.charCodeAt(i + 1)))) break;
-      if (code === backslash) i++;
+      if (code === 10 || code === 13) break;
+      // A backslash continues the string across a whole CRLF pair or one other line terminator.
+      if (code === backslash) {
+        i++;
+        if (source[i] === "\r" && source[i + 1] === "\n") i++;
+      }
     }
     open[source[start]] = i;
     return 0;
@@ -125,7 +124,7 @@ export function mask(source: string, comment: (offset: number) => void) {
         continue;
       }
     }
-    masked += source.slice(copied, i) + source.slice(i, end).replace(/[^\n]+/g, run => " ".repeat(run.length));
+    masked += source.slice(copied, i) + source.slice(i, end).replace(/.+/g, run => " ".repeat(run.length));
     copied = end;
     i = end - 1;
   }
