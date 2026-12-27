@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.3
 
 - `numcheck lint` prints at most 120 characters of a source line with each finding, with `…` where a part is left
   out. It printed the whole line before. A file of 199 kB on one line with 100 findings gave 20 MB of output and
